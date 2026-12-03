@@ -26,6 +26,12 @@ export const leads = pgTable(
     sourcePath: text("source_path").default("/").notNull(),
     attribution: jsonb("attribution"),
     consentPolicyVersion: text("consent_policy_version"),
+    managerEmailState: text("manager_email_state", {
+      enum: ["pending", "sending", "accepted"]
+    }).default("pending").notNull(),
+    customerEmailState: text("customer_email_state", {
+      enum: ["pending", "sending", "accepted"]
+    }).default("pending").notNull(),
     uploadTokenHash: text("upload_token_hash"),
     uploadExpiresAt: timestamp("upload_expires_at", {
       withTimezone: true,

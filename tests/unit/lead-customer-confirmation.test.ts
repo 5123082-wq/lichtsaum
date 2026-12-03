@@ -14,10 +14,9 @@ vi.mock("@/db", () => ({
   getDb: () => ({ select: mocks.select })
 }));
 
-vi.mock("resend", () => ({
-  Resend: class {
-    emails = { send: mocks.send };
-  }
+vi.mock("@/features/lead-form/smtp-delivery", () => ({
+  sendLeadEmail: (leadId: string, kind: string, message: unknown) =>
+    mocks.send(message, { leadId, kind })
 }));
 
 import { sendLeadCustomerConfirmation } from "@/features/lead-form/notification-service";
@@ -27,7 +26,6 @@ const originalEnv = { ...process.env };
 describe("sendLeadCustomerConfirmation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.RESEND_API_KEY = "re_test";
     process.env.LEAD_EMAIL_FROM = "LICHTSAUM Website <info@lichtsaum.com>";
     process.env.LEAD_NOTIFICATION_TO = "info@lichtsaum.com";
     mocks.limit.mockResolvedValue([
@@ -46,10 +44,7 @@ describe("sendLeadCustomerConfirmation", () => {
   });
 
   it("sends an idempotent receipt containing only the public request number", async () => {
-    mocks.send.mockResolvedValueOnce({
-      data: { id: "email_123" },
-      error: null
-    });
+    mocks.send.mockResolvedValueOnce("email_123");
 
     await expect(
       sendLeadCustomerConfirmation("00000000-0000-4000-8000-000000000001")
@@ -65,8 +60,8 @@ describe("sendLeadCustomerConfirmation", () => {
       subject: "Ihre Projektanfrage LS-2026-000042 ist eingegangen"
     });
     expect(options).toEqual({
-      idempotencyKey:
-        "lead-customer-confirmation/00000000-0000-4000-8000-000000000002"
+      leadId: "00000000-0000-4000-8000-000000000001",
+      kind: "customer"
     });
     expect(message.text).toContain("Ihre Anfragenummer: LS-2026-000042");
     expect(message.html).toContain("Ihre Anfragenummer: LS-2026-000042");
@@ -81,15 +76,12 @@ describe("sendLeadCustomerConfirmation", () => {
   });
 
   it("reports provider rejection to the caller", async () => {
-    mocks.send.mockResolvedValueOnce({
-      data: null,
-      error: { message: "rejected" }
-    });
+    mocks.send.mockRejectedValueOnce(new Error("Mail delivery failed."));
 
     await expect(
       sendLeadCustomerConfirmation("00000000-0000-4000-8000-000000000001")
     ).rejects.toThrow(
-      "Lead customer confirmation could not be delivered to Resend."
+      "Mail delivery failed."
     );
   });
 
@@ -127,10 +119,7 @@ describe("sendLeadCustomerConfirmation", () => {
         createdAt: new Date("2026-08-10T12:00:00Z")
       }
     ]);
-    mocks.send.mockResolvedValueOnce({
-      data: { id: "email_configurator" },
-      error: null
-    });
+    mocks.send.mockResolvedValueOnce("email_configurator");
 
     await sendLeadCustomerConfirmation(
       "00000000-0000-4000-8000-000000000001"

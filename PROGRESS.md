@@ -3,7 +3,11 @@
 <!-- AGENT_CONTEXT:START -->
 ## Context Beacon
 
-- Last updated: 2026-11-03.
+- Last updated: 2026-12-03.
+- IONOS SMTP cutover is prepared and checked locally. Both lead emails use the IONOS candidate
+  with per-message delivery state. Production still uses Resend. Next: configure the mailbox
+  secret, confirm/apply the additive Neon migration, verify both deliveries, then retire Resend.
+  The unified lead form and data-processing documents own the delivery and privacy details.
 - Published homepage: https://www.lichtsaum.com. Owner-authorised application commit
   `8b2fa95459cd6d0198f9a6830fa701ca64e8dbfc` was pushed directly to origin/main; Vercel
   `dpl_2Ci1xHF5WmcFDAJeC9ycAZunKjNM` is READY on www/apex. Introductory camera motion and
@@ -42,6 +46,16 @@
 <!-- RECENT_CHANGES:START -->
 ## Recent changes — newest first, maximum three
 
+### CHG-20261203-01 — IONOS SMTP transport prepared locally
+
+- Scope: lead notification and receipt transport, delivery-state migration and privacy copy.
+- Outcome: local candidate uses authenticated TLS SMTP through IONOS and an atomic claim per
+  email. Production still uses Resend.
+- Verification: production webpack build, lint, Drizzle migration metadata and 230 unit tests
+  pass locally. Actual mail delivery still needs account credentials and a controlled send.
+- Follow-up: add the SMTP secret, approve and apply the Neon migration, then verify both messages
+  before cutover and remove the project's Resend configuration and DNS records.
+
 ### CHG-20261103-05 — Homepage entrance and portrait framing published
 
 - Scope: owner-authorised homepage release through GitHub and live verification.
@@ -65,6 +79,10 @@
   landscape regressions. TypeScript, scoped lint and diff checks pass; phone/iPad screenshots reviewed.
 - Follow-up: owner local review; publication, physical devices and field performance remain separate.
 
+<!-- RECENT_CHANGES:END -->
+
+<!-- CHANGE_HISTORY:START -->
+
 ### CHG-20261103-03 — Local homepage camera entrance trial
 
 - Scope: homepage media wrapper, introductory motion, hero/header browser checks and design contract.
@@ -76,10 +94,6 @@
   native/fallback scroll behavior, menu/keyboard and existing accessibility checks. TypeScript,
   scoped lint and diff checks pass; desktop/phone screenshots reviewed. Shared dev server stays available.
 - Follow-up: owner local review; publication, physical-device and field-performance checks are separate.
-
-<!-- RECENT_CHANGES:END -->
-
-<!-- CHANGE_HISTORY:START -->
 
 ### CHG-20261103-02 — Frontal-ending video published through GitHub
 

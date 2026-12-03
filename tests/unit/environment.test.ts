@@ -10,7 +10,7 @@ function stubLeadRuntimeConfiguration() {
     "DATABASE_URL",
     "postgresql://user:password@example.test/lichtsaum?sslmode=require"
   );
-  vi.stubEnv("RESEND_API_KEY", "re_test");
+  vi.stubEnv("IONOS_SMTP_PASSWORD", "smtp-test-password");
   vi.stubEnv(
     "LEAD_EMAIL_FROM",
     "LICHTSAUM Website <info@lichtsaum.com>"
@@ -180,7 +180,7 @@ describe("deployment environment", () => {
     vi.stubEnv("LEAD_INTAKE_ENABLED", "true");
     vi.stubEnv("DATABASE_URL", "");
     vi.stubEnv("lichtsaumdatabase_DATABASE_URL", "");
-    vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv("IONOS_SMTP_PASSWORD", "");
     vi.stubEnv("LEAD_EMAIL_FROM", "");
     vi.stubEnv("LEAD_NOTIFICATION_TO", "");
 
@@ -189,7 +189,7 @@ describe("deployment environment", () => {
     expect(() =>
       environment.assertLeadIntakeConfigurationValidForProduction()
     ).toThrow(
-      "Production lead intake requires: DATABASE_URL, RESEND_API_KEY, LEAD_EMAIL_FROM, LEAD_NOTIFICATION_TO."
+      "Production lead intake requires: DATABASE_URL, IONOS_SMTP_PASSWORD, LEAD_EMAIL_FROM, LEAD_NOTIFICATION_TO."
     );
   });
 

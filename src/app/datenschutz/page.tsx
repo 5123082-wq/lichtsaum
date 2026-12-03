@@ -302,12 +302,11 @@ export default function DatenschutzPage() {
               Neon, LLC in der AWS-Region Frankfurt (eu-central-1) betrieben.
               {leadAttachmentsEnabled
                 ? " Dateien werden in einem privaten Vercel-Blob-Speicher in der Region Frankfurt (fra1) gespeichert."
-                : ""} Für den Versand von E-Mail-Benachrichtigungen aus dem
-              Formular und Eingangsbestätigungen nutzen wir Plus Five Five,
-              Inc. (Resend). Für den Empfang und die Speicherung eingehender
-              E-Mails nutzen wir IONOS SE. Für die einwilligungsabhängige
-              Nutzungs- und Conversion-Messung ist Google Ireland Limited
-              Empfängerin.
+                : ""} Für den Versand der E-Mail-Benachrichtigungen aus dem
+              Formular und der Eingangsbestätigungen sowie für den Empfang und
+              die Speicherung eingehender E-Mails nutzen wir IONOS SE. Für die
+              einwilligungsabhängige Nutzungs- und Conversion-Messung ist Google
+              Ireland Limited Empfängerin.
             </p>
             <p>
               Die genannten Anbieter haben ihren Sitz teilweise in den USA oder

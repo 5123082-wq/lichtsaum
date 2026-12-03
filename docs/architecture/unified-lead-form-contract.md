@@ -17,6 +17,8 @@ Last reviewed: 2026-09-25
   implemented. Mini sketches and full calculations use one persistent inquiry dialog; mini inputs
   are server-classified without price. Accepted dialog inquiries show a compact close-only receipt
   retained across reopening. Opening a dialog never creates a lead.
+- Proposed: IONOS SMTP candidate preserves mail content and replaces the provider idempotency key
+  with per-message state on the lead. Production delivery remains on Resend until cutover.
 - Release: current inquiry UI published on 2026-10-05; production dialog checks passed without
   submitting a real lead. Deployment evidence
   belongs to `../../PROGRESS.md`.
@@ -201,6 +203,11 @@ Customer receipt (подтверждение клиенту) для plain inquir
 сообщение, filename, содержимое файлов и download links в customer receipt не включаются.
 Для `mini_configurator` оба письма содержат эскиз, отсутствующие размеры, серверный статус и явное
 `Keine Preisberechnung` (без расчёта цены); параметры HTML-экранируются.
+
+For the IONOS candidate, an atomic update claims the manager notification or customer receipt before
+SMTP. Confirmed acceptance prevents a duplicate. An explicit rejection releases the claim for
+retry. A disconnect with unknown acceptance retains the claim until the operator verifies delivery
+before any retry. SMTP acceptance alone confirms handoff to IONOS. Check actual receipt separately.
 
 ## Google Ads conversion contract
 

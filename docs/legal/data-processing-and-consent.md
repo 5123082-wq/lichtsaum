@@ -20,6 +20,8 @@ vendor.
 - Current: production leads use Neon, Private Vercel Blob and Resend; operational mail for
   `info@lichtsaum.com` is received and stored in an IONOS Mail Basic mailbox. Mini sketches now
   share the existing inquiry flow; contact/file drafts stay only in page memory.
+- Proposed: switch outgoing lead mail to the existing IONOS Mail Basic account. The update to the
+  public notice is in the candidate. Verify live delivery before retiring Resend.
 - Open: Vercel Hobby processor coverage, attachment malware handling and final production
   consent/network evidence remain unresolved.
 - Read full when: adding or replacing a processor, changing retention, consent, lead fields,
@@ -205,6 +207,11 @@ The authoritative unified-form and attached-context behavior is
 - CRM/email failure must not leak technical or personal detail to the visitor.
 - Resend sends with a per-lead idempotency key so a retry within the provider window does not create
   a duplicate operational notification.
+- IONOS candidate (`Proposed`): the existing IONOS Mail Basic mailbox sends both operational emails
+  over authenticated TLS SMTP. Neon records only each mail's delivery state on the existing lead, so
+  the state's lifecycle follows that lead's retention. No message body or address is added by the
+  migration. The existing operational mailbox retention rules still apply. The live inventory above
+  continues to describe Resend until the IONOS rollout is verified.
 
 ## Analytics PII boundary
 

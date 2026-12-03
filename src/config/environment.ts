@@ -138,7 +138,7 @@ export function assertLeadIntakeConfigurationValidForProduction() {
   const databaseUrl = runtimeDatabaseUrl();
   const requiredValues = [
     ["DATABASE_URL", databaseUrl],
-    ["RESEND_API_KEY", configuredValue("RESEND_API_KEY")],
+    ["IONOS_SMTP_PASSWORD", configuredValue("IONOS_SMTP_PASSWORD")],
     ["LEAD_EMAIL_FROM", configuredValue("LEAD_EMAIL_FROM")],
     ["LEAD_NOTIFICATION_TO", configuredValue("LEAD_NOTIFICATION_TO")]
   ] as const;

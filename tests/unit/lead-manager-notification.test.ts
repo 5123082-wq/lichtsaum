@@ -9,10 +9,9 @@ vi.mock("@/db", () => ({
   getDb: () => ({ select: mocks.select })
 }));
 
-vi.mock("resend", () => ({
-  Resend: class {
-    emails = { send: mocks.send };
-  }
+vi.mock("@/features/lead-form/smtp-delivery", () => ({
+  sendLeadEmail: (leadId: string, kind: string, message: unknown) =>
+    mocks.send(message, { leadId, kind })
 }));
 
 import { sendLeadNotification } from "@/features/lead-form/notification-service";
@@ -26,7 +25,6 @@ describe("sendLeadNotification", () => {
     pricingVersion = "2026-08-20.v4";
     panelCounts = { 600: 0, 1000: 1, 1200: 0 };
     vi.clearAllMocks();
-    process.env.RESEND_API_KEY = "re_test";
     process.env.LEAD_EMAIL_FROM = "LICHTSAUM Website <info@lichtsaum.com>";
     process.env.LEAD_NOTIFICATION_TO = "info@lichtsaum.com";
     mocks.select
@@ -75,10 +73,7 @@ describe("sendLeadNotification", () => {
       .mockReturnValueOnce({
         from: () => ({ where: async () => [] })
       });
-    mocks.send.mockResolvedValue({
-      data: { id: "email_manager" },
-      error: null
-    });
+    mocks.send.mockResolvedValue("email_manager");
   });
 
   afterEach(() => {

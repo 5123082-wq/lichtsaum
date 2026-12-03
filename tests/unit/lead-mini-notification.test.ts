@@ -3,14 +3,17 @@ const mocks = vi.hoisted(() => ({ send: vi.fn(), lead: {} as Record<string, unkn
 vi.mock("@/db", () => ({ getDb: () => ({ select: (fields: Record<string, unknown>) => ({
   from: () => ({ where: () => "originalName" in fields ? Promise.resolve([]) : { limit: async () => [mocks.lead] } })
 }) }) }));
-vi.mock("resend", () => ({ Resend: class { emails = { send: mocks.send }; } }));
+vi.mock("@/features/lead-form/smtp-delivery", () => ({
+  sendLeadEmail: (leadId: string, kind: string, message: unknown) =>
+    mocks.send(message, { leadId, kind })
+}));
+
 import { sendLeadCustomerConfirmation, sendLeadNotification } from "@/features/lead-form/notification-service";
 
 beforeEach(() => {
-  vi.stubEnv("RESEND_API_KEY", "re_test");
   vi.stubEnv("LEAD_EMAIL_FROM", "test@example.test");
   vi.stubEnv("LEAD_NOTIFICATION_TO", "manager@example.test");
-  mocks.send.mockReset().mockResolvedValue({ data: { id: "test-email" }, error: null });
+  mocks.send.mockReset().mockResolvedValue("test-email");
   mocks.lead = { id: 42, leadId: crypto.randomUUID(), idempotencyKey: crypto.randomUUID(), email: "test@example.test", sourcePath: "/", createdAt: new Date("2026-09-25"), requestContext: {
     schemaVersion: 1, origin: "mini_configurator", evaluation: "incomplete", configuration: {
       text: "<ENTWURF>", compositionMode: "text-only", fontId: "montserrat", awningColorId: "anthracite", lightColorId: "warm-white", previewMode: "night"

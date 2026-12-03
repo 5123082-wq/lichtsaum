@@ -1,7 +1,6 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
-import { Resend } from "resend";
 
 import { getDb } from "@/db";
 import { leadFiles, leads } from "@/db/schema";
@@ -17,6 +16,7 @@ import { buildLeadFileDownloadUrl } from "./download-security";
 import { formatPublicLeadNumber } from "./public-lead-number";
 import type { LeadRequestContext } from "./request-context";
 import { miniProjectRows } from "./mini-project";
+import { sendLeadEmail } from "./smtp-delivery";
 
 function requiredEnv(name: string) {
   const value = process.env[name]?.trim();
@@ -156,7 +156,6 @@ export async function sendLeadNotification(leadId: string) {
     .select({
       id: leads.id,
       leadId: leads.leadId,
-      idempotencyKey: leads.idempotencyKey,
       email: leads.email,
       phone: leads.phone,
       projectContext: leads.projectContext,
@@ -237,24 +236,14 @@ export async function sendLeadNotification(leadId: string) {
     <p>Download-Links sind 7 Tage gültig.</p>
     ${htmlFiles}
   `;
-  const resend = new Resend(requiredEnv("RESEND_API_KEY"));
-  const { data, error } = await resend.emails.send(
-    {
-      from: requiredEnv("LEAD_EMAIL_FROM"),
-      to: requiredEnv("LEAD_NOTIFICATION_TO"),
-      replyTo: lead.email,
-      subject: `Neue LICHTSAUM-Projektanfrage · ${publicLeadNumber}`,
-      text,
-      html
-    },
-    { idempotencyKey: `lead-notification/${lead.idempotencyKey}` }
-  );
-
-  if (error || !data?.id) {
-    throw new Error("Lead notification could not be delivered to Resend.");
-  }
-
-  return data.id;
+  return sendLeadEmail(leadId, "manager", {
+    from: requiredEnv("LEAD_EMAIL_FROM"),
+    to: requiredEnv("LEAD_NOTIFICATION_TO"),
+    replyTo: lead.email,
+    subject: `Neue LICHTSAUM-Projektanfrage · ${publicLeadNumber}`,
+    text,
+    html
+  });
 }
 
 export async function sendLeadCustomerConfirmation(leadId: string) {
@@ -263,7 +252,6 @@ export async function sendLeadCustomerConfirmation(leadId: string) {
     .select({
       id: leads.id,
       email: leads.email,
-      idempotencyKey: leads.idempotencyKey,
       requestContext: leads.requestContext,
       createdAt: leads.createdAt
     })
@@ -301,22 +289,12 @@ export async function sendLeadCustomerConfirmation(leadId: string) {
     <p>Wir melden uns über den von Ihnen angegebenen Kontaktweg.</p>
     <p>Freundliche Grüße<br>LICHTSAUM</p>
   `;
-  const resend = new Resend(requiredEnv("RESEND_API_KEY"));
-  const { data, error } = await resend.emails.send(
-    {
-      from: requiredEnv("LEAD_EMAIL_FROM"),
-      to: lead.email,
-      replyTo: requiredEnv("LEAD_NOTIFICATION_TO"),
-      subject: `Ihre Projektanfrage ${publicLeadNumber} ist eingegangen`,
-      text,
-      html
-    },
-    { idempotencyKey: `lead-customer-confirmation/${lead.idempotencyKey}` }
-  );
-
-  if (error || !data?.id) {
-    throw new Error("Lead customer confirmation could not be delivered to Resend.");
-  }
-
-  return data.id;
+  return sendLeadEmail(leadId, "customer", {
+    from: requiredEnv("LEAD_EMAIL_FROM"),
+    to: lead.email,
+    replyTo: requiredEnv("LEAD_NOTIFICATION_TO"),
+    subject: `Ihre Projektanfrage ${publicLeadNumber} ist eingegangen`,
+    text,
+    html
+  });
 }

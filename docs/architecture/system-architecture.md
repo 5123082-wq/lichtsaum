@@ -10,8 +10,9 @@ flags below describe code behavior; they do not autonomously forbid or authorize
 ## Agent brief
 
 - Owns: application stack, routes, rendering, environments, lead storage/uploads and notifications.
-- Current: Next.js 16 server-first app; unified lead records use Neon, private Blob and Resend;
-  runtime capabilities remain environment-gated.
+- Current: Next.js 16 server-first app; production lead records use Neon, private Blob and Resend;
+  runtime capabilities remain environment-gated. The IONOS SMTP replacement and additive
+  email-state migration are prepared locally.
 - Current (2026-11-02): `/produkt` is published and verified on www.lichtsaum.com and follows the central
   indexing gate. The shared header links to `/produkt` in every environment.
   `/prototyp/produkt` shares its editorial component but retains production 404 and local/preview noindex.
@@ -56,7 +57,7 @@ flags below describe code behavior; they do not autonomously forbid or authorize
 | Hosting | `TBD`; must support HTTPS, preview isolation, EU-sensitive data handling |
 | Lead system of record | Neon PostgreSQL in `eu-central-1`; `leads` and `lead_files` schema migrated; intake is environment-gated |
 | Lead file storage | Private Vercel Blob in `fra1`; direct client upload with server-authorized per-file paths, 5 × 15 MB and 50 MB combined limit |
-| Lead notification | Resend Email API in `eu-west-1`; sending-only domain-scoped key, separate idempotent internal notification and customer receipt |
+| Lead notification | Production still uses the Resend Email API. The IONOS candidate uses authenticated SMTP with TLS on port 465 and per-message delivery state in Neon. |
 | CMP | `TBD`; must support granular consent and Consent Mode v2 |
 
 Next.js provides App Router conventions for metadata, `robots.ts`, `sitemap.ts`, images and
@@ -177,7 +178,7 @@ The enabled lead flow requires these server-only values:
 | --- | --- |
 | `LEAD_NOTIFICATION_TO` | `info@lichtsaum.com` |
 | `LEAD_EMAIL_FROM` | `LICHTSAUM Website <info@lichtsaum.com>` |
-| `RESEND_API_KEY` | Resend sending-only key restricted to `lichtsaum.com` |
+| `IONOS_SMTP_PASSWORD` | Server-only password for the LICHTSAUM IONOS mailbox. Required by the IONOS candidate when production lead intake is enabled. |
 | `LEAD_DOWNLOAD_SECRET` | Independent random secret of at least 32 characters |
 | `DATABASE_URL` | Neon pooled runtime URL |
 | `DATABASE_URL_UNPOOLED` | Neon direct URL for migrations only |
@@ -192,9 +193,9 @@ No variable in this contract may use the `NEXT_PUBLIC_` prefix. Deployment class
 Vercel's system-provided `VERCEL_ENV`; no custom environment selector is required.
 
 When production intake is requested, the application fails its server-render preflight unless a
-runtime PostgreSQL URL and the required Resend values are present. Attachment activation also
-requires the contact-intake flag, Blob credential, retention secret, download secret and absolute
-HTTPS `SITE_URL`. Errors report variable names only and never secret values. This validates
+runtime PostgreSQL URL and the configured mail transport credentials are present. The IONOS
+candidate requires `IONOS_SMTP_PASSWORD`. Attachment activation also requires the contact-intake
+flag, Blob credential, retention secret, download secret and absolute HTTPS `SITE_URL`. Errors report variable names only and never secret values. This validates
 configuration shape, not database reachability, migration state or provider delivery; those remain
 release checks.
 
@@ -250,7 +251,7 @@ These checks produce evidence for the owner; they do not decide publication by t
 
 - Hosting and data region.
 - Operational access policy for the Neon lead store and Private Blob files.
-- Final legal/processor approval for Resend transactional email.
+- Verify IONOS SMTP acceptance and delivery of both lead emails before retiring the legacy Resend transport.
 - CMP and Consent Mode implementation.
 - Retention periods.
 - Exact route set after keyword/product research.
